@@ -3,6 +3,7 @@ package com.wjaworska.scoreboard;
 import java.time.OffsetDateTime;
 
 import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 
 public class Game {
 
@@ -11,6 +12,7 @@ public class Game {
     private int homeTeamScore;
     private int awayTeamScore;
     private OffsetDateTime startedAt;
+    private OffsetDateTime finishedAt;
 
     public Game(String homeTeam, String awayTeam) {
         this.homeTeam = homeTeam;
@@ -29,6 +31,10 @@ public class Game {
         return startedAt;
     }
 
+    public OffsetDateTime getFinishedAt() {
+        return finishedAt;
+    }
+
     public void start() {
         startedAt = OffsetDateTime.now();
         homeTeamScore = 0;
@@ -41,15 +47,20 @@ public class Game {
         awayTeamScore = newAwayTeamScore;
     }
 
+    public void finish() {
+        validateGameIsInProgress();
+        finishedAt = OffsetDateTime.now();
+    }
+
     private void validateUpdatedScore(int newHomeTeamScore, int newAwayTeamScore) {
-        validateGameIsStarted();
+        validateGameIsInProgress();
         validateNonNegativeScore(newHomeTeamScore, newAwayTeamScore);
         validateScoreNotDecrease(newHomeTeamScore, newAwayTeamScore);
     }
 
-    private void validateGameIsStarted() {
-        if (isNull(startedAt)) {
-            throw new IllegalStateException("Cannot update score of a game which has not been started");
+    private void validateGameIsInProgress() {
+        if (isNull(startedAt) || nonNull(finishedAt)) {
+            throw new IllegalStateException("Game is not in progress");
         }
     }
 
