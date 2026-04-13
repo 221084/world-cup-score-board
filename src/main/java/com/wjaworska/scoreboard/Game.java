@@ -11,12 +11,14 @@ public class Game {
     private final String awayTeam;
     private int homeTeamScore;
     private int awayTeamScore;
+    private final OffsetDateTime createdAt;
     private OffsetDateTime startedAt;
     private OffsetDateTime finishedAt;
 
     public Game(String homeTeam, String awayTeam) {
         this.homeTeam = homeTeam;
         this.awayTeam = awayTeam;
+        createdAt = OffsetDateTime.now();
     }
 
     public String getHomeTeam() {
@@ -33,6 +35,10 @@ public class Game {
 
     public int getAwayTeamScore() {
         return awayTeamScore;
+    }
+
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
     }
 
     public OffsetDateTime getStartedAt() {
