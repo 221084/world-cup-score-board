@@ -6,6 +6,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -32,9 +33,9 @@ class LiveScoreboardTest {
 
     @Test
     void shouldGenerateSummaryOnlyForGamesInProgress() {
-        var gameMexCan = new Game("Mexico", "Canada");
-        var gameSpaBra = new Game("Spain", "Brazil");
-        var gameGerFra = new Game("Germany", "France");
+        var gameMexCan = new Game("Mexico", "Canada", OffsetDateTime.now());
+        var gameSpaBra = new Game("Spain", "Brazil", OffsetDateTime.now());
+        var gameGerFra = new Game("Germany", "France", OffsetDateTime.now());
         gameMexCan.start();
         gameGerFra.start();
         when(gameRepository.getAllGames()).thenReturn(List.of(gameMexCan, gameSpaBra, gameGerFra));
@@ -46,11 +47,11 @@ class LiveScoreboardTest {
 
     @Test
     void shouldGenerateSummaryWithCorrectOrder() {
-        var gameMexCan = new Game("Mexico", "Canada");
-        var gameSpaBra = new Game("Spain", "Brazil");
-        var gameGerFra = new Game("Germany", "France");
-        var gameUruIta = new Game("Uruguay", "Italy");
-        var gameArgAus = new Game("Argentina", "Australia");
+        var gameMexCan = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:01:00Z"));
+        var gameSpaBra = new Game("Spain", "Brazil", OffsetDateTime.parse("2026-01-10T10:02:00Z"));
+        var gameGerFra = new Game("Germany", "France", OffsetDateTime.parse("2026-01-10T10:03:00Z"));
+        var gameUruIta = new Game("Uruguay", "Italy", OffsetDateTime.parse("2026-01-10T10:04:00Z"));
+        var gameArgAus = new Game("Argentina", "Australia", OffsetDateTime.parse("2026-01-10T10:05:00Z"));
         gameMexCan.start();
         gameMexCan.updateScore(0, 5);
         gameSpaBra.start();
@@ -61,7 +62,6 @@ class LiveScoreboardTest {
         gameUruIta.updateScore(6, 6);
         gameArgAus.start();
         gameArgAus.updateScore(3, 1);
-
         when(gameRepository.getAllGames()).thenReturn(List.of(gameMexCan, gameSpaBra, gameGerFra, gameUruIta, gameArgAus));
 
         var summary = liveScoreboard.getGamesSummary();

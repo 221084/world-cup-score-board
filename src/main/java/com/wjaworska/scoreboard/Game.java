@@ -15,10 +15,10 @@ public class Game {
     private OffsetDateTime startedAt;
     private OffsetDateTime finishedAt;
 
-    public Game(String homeTeam, String awayTeam) {
+    public Game(String homeTeam, String awayTeam, OffsetDateTime createdAt) {
         this.homeTeam = homeTeam;
         this.awayTeam = awayTeam;
-        createdAt = OffsetDateTime.now();
+        this.createdAt = createdAt;
     }
 
     public String getHomeTeam() {
@@ -71,6 +71,10 @@ public class Game {
         return homeTeamScore + awayTeamScore;
     }
 
+    public boolean isInProgress() {
+        return nonNull(startedAt) && isNull(finishedAt);
+    }
+
     private void validateUpdatedScore(int newHomeTeamScore, int newAwayTeamScore) {
         validateGameIsInProgress();
         validateNonNegativeScore(newHomeTeamScore, newAwayTeamScore);
@@ -84,7 +88,7 @@ public class Game {
     }
 
     private void validateGameIsInProgress() {
-        if (isNull(startedAt) || nonNull(finishedAt)) {
+        if (!isInProgress()) {
             throw new IllegalStateException("Game is not in progress");
         }
     }

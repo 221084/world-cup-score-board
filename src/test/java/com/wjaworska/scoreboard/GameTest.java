@@ -2,6 +2,8 @@ package com.wjaworska.scoreboard;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.OffsetDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatExceptionOfType;
 
@@ -9,14 +11,14 @@ class GameTest {
 
     @Test
     void shouldCreateNewGame() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
 
         assertThat(game.getCreatedAt()).isNotNull();
     }
 
     @Test
     void shouldStartGameWithInitialZeroScore() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
 
         game.start();
 
@@ -27,7 +29,7 @@ class GameTest {
 
     @Test
     void shouldUpdateGameWithCorrectScore() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
         game.start();
 
         game.updateScore(0, 1);
@@ -38,7 +40,7 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenUpdateScoreForUnstartedGame() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
 
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() ->
@@ -48,7 +50,7 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenUpdateScoreWithLowerValue() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
         game.start();
         game.updateScore(0, 1);
 
@@ -60,7 +62,7 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenScoreIsNegative() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
         game.start();
 
         assertThatExceptionOfType(IllegalArgumentException.class)
@@ -71,7 +73,7 @@ class GameTest {
 
     @Test
     void shouldFinishGame() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
         game.start();
 
         game.finish();
@@ -81,7 +83,7 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenFinishingNotStartedGame() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
 
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() ->
@@ -92,7 +94,7 @@ class GameTest {
 
     @Test
     void shouldCalculateTotalScore() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
         game.start();
         game.updateScore(1, 3);
 
@@ -103,7 +105,7 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenCalculatingScoreForNotStartedGame() {
-        var game = new Game("Mexico", "Canada");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
 
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() ->

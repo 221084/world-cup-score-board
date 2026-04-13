@@ -2,6 +2,8 @@ package com.wjaworska.scoreboard;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.OffsetDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class InMemoryGameRepositoryTest {
@@ -18,7 +20,7 @@ class InMemoryGameRepositoryTest {
     @Test
     void shouldReturnOneAddedGame() {
         var inMemoryGameRepository = new InMemoryGameRepository();
-        var game = new Game("Poland", "Spain");
+        var game = new Game("Poland", "Spain", OffsetDateTime.now());
         inMemoryGameRepository.addGame(game);
 
         var games = inMemoryGameRepository.getAllGames();
@@ -31,8 +33,8 @@ class InMemoryGameRepositoryTest {
     @Test
     void shouldFindCorrectGameByTeamNames() {
         var inMemoryGameRepository = new InMemoryGameRepository();
-        var gamePolSpa = new Game("Poland", "Spain");
-        var gameGerFra = new Game("Germany", "France");
+        var gamePolSpa = new Game("Poland", "Spain", OffsetDateTime.now());
+        var gameGerFra = new Game("Germany", "France", OffsetDateTime.now());
         inMemoryGameRepository.addGame(gamePolSpa);
         inMemoryGameRepository.addGame(gameGerFra);
 
@@ -45,7 +47,7 @@ class InMemoryGameRepositoryTest {
     @Test
     void shouldReturnEmptyWhenGameNotFound() {
         var inMemoryGameRepository = new InMemoryGameRepository();
-        var gamePolSpa = new Game("Poland", "Spain");
+        var gamePolSpa = new Game("Poland", "Spain", OffsetDateTime.now());
         inMemoryGameRepository.addGame(gamePolSpa);
 
         var game = inMemoryGameRepository.findGame("Germany", "France");
