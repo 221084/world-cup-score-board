@@ -36,16 +36,32 @@ public class Game {
     }
 
     public void updateScore(int newHomeTeamScore, int newAwayTeamScore) {
+        validateUpdatedScore(newHomeTeamScore, newAwayTeamScore);
+        homeTeamScore = newHomeTeamScore;
+        awayTeamScore = newAwayTeamScore;
+    }
+
+    private void validateUpdatedScore(int newHomeTeamScore, int newAwayTeamScore) {
+        validateGameIsStarted();
+        validateNonNegativeScore(newHomeTeamScore, newAwayTeamScore);
+        validateScoreNotDecrease(newHomeTeamScore, newAwayTeamScore);
+    }
+
+    private void validateGameIsStarted() {
         if (isNull(startedAt)) {
             throw new IllegalStateException("Cannot update score of a game which has not been started");
         }
+    }
+
+    private void validateNonNegativeScore(int newHomeTeamScore, int newAwayTeamScore) {
         if (newHomeTeamScore < 0 || newAwayTeamScore < 0) {
             throw new IllegalArgumentException("Cannot update score to negative value");
         }
+    }
+
+    private void validateScoreNotDecrease(int newHomeTeamScore, int newAwayTeamScore) {
         if (newHomeTeamScore < homeTeamScore || newAwayTeamScore < awayTeamScore) {
             throw new IllegalStateException("Cannot update score as it cannot decrease");
         }
-        homeTeamScore = newHomeTeamScore;
-        awayTeamScore = newAwayTeamScore;
     }
 }
