@@ -17,7 +17,7 @@ import static org.mockito.Mockito.when;
 class LiveScoreboardTest {
 
     @Mock
-    private InMemoryGameRepository gameRepository;
+    private GameRepository gameRepository;
 
     @InjectMocks
     private LiveScoreboard liveScoreboard;

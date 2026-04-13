@@ -5,22 +5,19 @@ import java.util.List;
 
 public class LiveScoreboard {
 
-    private final InMemoryGameRepository gameRepository;
+    private static final Comparator<Game> TOTAL_SCORE_COMPARATOR = Comparator.comparingInt(Game::getTotalScore).reversed()
+            .thenComparing(Comparator.comparing(Game::getCreatedAt).reversed());
+    private final GameRepository gameRepository;
 
-    public LiveScoreboard(InMemoryGameRepository gameRepository) {
+    public LiveScoreboard(GameRepository gameRepository) {
         this.gameRepository = gameRepository;
     }
 
     public List<Game> getGamesSummary() {
         return gameRepository.getAllGames().stream()
                 .filter(Game::isInProgress)
-                .sorted(totalScoreComparator())
+                .sorted(TOTAL_SCORE_COMPARATOR)
                 .toList();
-    }
-
-    private Comparator<Game> totalScoreComparator() {
-        return Comparator.comparingInt(Game::getTotalScore).reversed()
-                .thenComparing(Comparator.comparing(Game::getCreatedAt).reversed());
     }
 
 }
