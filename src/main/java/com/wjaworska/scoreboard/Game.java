@@ -60,10 +60,21 @@ public class Game {
         finishedAt = OffsetDateTime.now();
     }
 
+    public int getTotalScore() {
+        validateGameWasStarted();
+        return homeTeamScore + awayTeamScore;
+    }
+
     private void validateUpdatedScore(int newHomeTeamScore, int newAwayTeamScore) {
         validateGameIsInProgress();
         validateNonNegativeScore(newHomeTeamScore, newAwayTeamScore);
         validateScoreNotDecrease(newHomeTeamScore, newAwayTeamScore);
+    }
+
+    private void validateGameWasStarted() {
+        if (isNull(startedAt)) {
+            throw new IllegalStateException("Game has not been started");
+        }
     }
 
     private void validateGameIsInProgress() {
