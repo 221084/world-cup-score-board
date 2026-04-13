@@ -19,6 +19,14 @@ public class Game {
         this.awayTeam = awayTeam;
     }
 
+    public String getHomeTeam() {
+        return homeTeam;
+    }
+
+    public String getAwayTeam() {
+        return awayTeam;
+    }
+
     public int getHomeTeamScore() {
         return homeTeamScore;
     }
