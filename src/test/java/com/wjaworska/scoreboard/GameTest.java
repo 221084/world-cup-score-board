@@ -82,4 +82,25 @@ class GameTest {
                 ).withMessageContaining("Game is not in progress");
 
     }
+
+    @Test
+    void shouldCalculateTotalScore() {
+        var game = new Game("Mexico", "Canada");
+        game.start();
+        game.updateScore(1, 3);
+
+        var totalScore = game.getTotalScore();
+
+        assertThat(totalScore).isEqualTo(4);
+    }
+
+    @Test
+    void shouldThrowErrorWhenCalculatingScoreForNotStartedGame() {
+        var game = new Game("Mexico", "Canada");
+
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() ->
+                        game.getTotalScore()
+                ).withMessageContaining("Game has not been started");
+    }
 }
