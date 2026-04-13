@@ -1,25 +1,28 @@
 package com.wjaworska.scoreboard;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
 public class InMemoryGameRepository {
 
-    private final List<Game> games = new ArrayList<>();
+    private final HashMap<String, Game> games = new HashMap<>();
 
     public void addGame(Game game) {
-        games.add(game);
+        var key = key(game.getHomeTeam(), game.getAwayTeam());
+        games.put(key, game);
     }
 
     public List<Game> getAllGames() {
-        return games;
+        return games.values().stream().toList();
     }
 
     public Optional<Game> findGame(String homeTeam, String awayTeam) {
-        return games.stream()
-                .filter(g -> g.getHomeTeam().equals(homeTeam) && g.getAwayTeam().equals(awayTeam))
-                .findFirst();
+        var key = key(homeTeam, awayTeam);
+        return Optional.ofNullable(games.get(key));
     }
 
+    private String key(String homeTeam, String awayTeam) {
+        return "%s|%s".formatted(homeTeam, awayTeam);
+    }
 }
