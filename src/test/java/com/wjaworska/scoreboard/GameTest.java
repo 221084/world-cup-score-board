@@ -8,6 +8,13 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatExceptionOf
 class GameTest {
 
     @Test
+    void shouldCreateNewGame() {
+        var game = new Game("Mexico", "Canada");
+
+        assertThat(game.getCreatedAt()).isNotNull();
+    }
+
+    @Test
     void shouldStartGameWithInitialZeroScore() {
         var game = new Game("Mexico", "Canada");
 
