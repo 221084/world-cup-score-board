@@ -34,9 +34,9 @@ class GameTest {
         var game = new Game("Mexico", "Canada");
 
         assertThatExceptionOfType(IllegalStateException.class)
-                .isThrownBy(() -> {
-                    game.updateScore(0, 1);
-                }).withMessageContaining("Cannot update score of a game which has not been started");
+                .isThrownBy(() ->
+                    game.updateScore(0, 1)
+                ).withMessageContaining("Game is not in progress");
     }
 
     @Test
@@ -46,9 +46,9 @@ class GameTest {
         game.updateScore(0, 1);
 
         assertThatExceptionOfType(IllegalStateException.class)
-                .isThrownBy(() -> {
-                    game.updateScore(0, 0);
-                }).withMessageContaining("Cannot update score as it cannot decrease");
+                .isThrownBy(() ->
+                    game.updateScore(0, 0)
+                ).withMessageContaining("Cannot update score as it cannot decrease");
     }
 
     @Test
@@ -57,8 +57,29 @@ class GameTest {
         game.start();
 
         assertThatExceptionOfType(IllegalArgumentException.class)
-                .isThrownBy(() -> {
-                    game.updateScore(-1, 0);
-                }).withMessageContaining("Cannot update score to negative value");
+                .isThrownBy(() ->
+                    game.updateScore(-1, 0)
+                ).withMessageContaining("Cannot update score to negative value");
+    }
+
+    @Test
+    void shouldFinishGame() {
+        var game = new Game("Mexico", "Canada");
+        game.start();
+
+        game.finish();
+
+        assertThat(game.getFinishedAt()).isNotNull();
+    }
+
+    @Test
+    void shouldThrowErrorWhenFinishingNotStartedGame() {
+        var game = new Game("Mexico", "Canada");
+
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() ->
+                        game.finish()
+                ).withMessageContaining("Game is not in progress");
+
     }
 }
