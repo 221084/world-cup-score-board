@@ -4,8 +4,8 @@ import java.time.OffsetDateTime;
 
 public class Game {
 
-    private String homeTeam;
-    private String awayTeam;
+    private final String homeTeam;
+    private final String awayTeam;
     private int homeTeamScore;
     private int awayTeamScore;
     private OffsetDateTime startedAt;
