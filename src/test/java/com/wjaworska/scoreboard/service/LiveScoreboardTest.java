@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -148,6 +147,29 @@ class LiveScoreboardTest {
                 .isThrownBy(() ->
                         liveScoreboard.finishGame("Mexico", "Canada", null)
                 ).withMessageContaining("Datetime cannot be empty");
+    }
+
+    @Test
+    void shouldUpdateScoreOfAGame() {
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
+        when(gameRepository.findGame("Mexico", "Canada")).thenReturn(Optional.of(game));
+
+        var actualGame = liveScoreboard.updateScore("Mexico", "Canada", 0, 1);
+
+        assertThat(actualGame).isEqualTo(game);
+        assertThat(actualGame.getHomeTeamScore()).isZero();
+        assertThat(actualGame.getAwayTeamScore()).isOne();
+    }
+
+    @Test
+    void shouldThrowErrorWhenUpdatedGameNotFound() {
+        when(gameRepository.findGame("Mexico", "Canada")).thenReturn(Optional.empty());
+
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() ->
+                        liveScoreboard.updateScore("Mexico", "Canada", 0, 1)
+                ).withMessageContaining("Game does not exist");
     }
 
 }
