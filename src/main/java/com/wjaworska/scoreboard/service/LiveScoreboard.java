@@ -36,6 +36,16 @@ public class LiveScoreboard {
         return game;
     }
 
+    public Game finishGame(String homeTeam, String awayTeam, OffsetDateTime finishTime) {
+        validateTeamProvided(homeTeam);
+        validateTeamProvided(awayTeam);
+        validateDateTimeProvided(finishTime);
+        var game = gameRepository.findGame(homeTeam, awayTeam)
+                .orElseThrow(() -> new IllegalArgumentException("Game does not exist"));
+        game.finish(finishTime);
+        return game;
+    }
+
     private void validateTeamProvided(String teamName) {
         if (isNull(teamName) || teamName.isBlank()) {
             throw new IllegalArgumentException("Team name cannot be empty");
