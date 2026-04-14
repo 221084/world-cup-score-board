@@ -3,8 +3,11 @@ package com.wjaworska.scoreboard.service;
 import com.wjaworska.scoreboard.domain.Game;
 import com.wjaworska.scoreboard.infrastructure.GameRepository;
 
+import java.time.OffsetDateTime;
 import java.util.Comparator;
 import java.util.List;
+
+import static java.util.Objects.isNull;
 
 public class LiveScoreboard {
 
@@ -21,6 +24,28 @@ public class LiveScoreboard {
                 .filter(Game::isInProgress)
                 .sorted(TOTAL_SCORE_COMPARATOR)
                 .toList();
+    }
+
+    public Game startGame(String homeTeam, String awayTeam, OffsetDateTime startTime) {
+        validateTeamProvided(homeTeam);
+        validateTeamProvided(awayTeam);
+        validateDateTimeProvided(startTime);
+        var game = gameRepository.findGame(homeTeam, awayTeam)
+                .orElseThrow(() -> new IllegalArgumentException("Game does not exist"));
+        game.start(startTime);
+        return game;
+    }
+
+    private void validateTeamProvided(String teamName) {
+        if (isNull(teamName) || teamName.isBlank()) {
+            throw new IllegalArgumentException("Team name cannot be empty");
+        }
+    }
+
+    private void validateDateTimeProvided(OffsetDateTime dateTime) {
+        if (isNull(dateTime)) {
+            throw new IllegalArgumentException("Datetime cannot be empty");
+        }
     }
 
 }
