@@ -49,8 +49,9 @@ public class Game {
         return finishedAt;
     }
 
-    public void start() {
-        startedAt = OffsetDateTime.now();
+    public void start(OffsetDateTime startedAt) {
+        validateTimeline(createdAt, startedAt);
+        this.startedAt = startedAt;
         homeTeamScore = 0;
         awayTeamScore = 0;
     }
@@ -61,9 +62,10 @@ public class Game {
         awayTeamScore = newAwayTeamScore;
     }
 
-    public void finish() {
+    public void finish(OffsetDateTime finishedAt) {
         validateGameIsInProgress();
-        finishedAt = OffsetDateTime.now();
+        validateTimeline(startedAt, finishedAt);
+        this.finishedAt = finishedAt;
     }
 
     public int getTotalScore() {
@@ -79,6 +81,12 @@ public class Game {
         validateGameIsInProgress();
         validateNonNegativeScore(newHomeTeamScore, newAwayTeamScore);
         validateScoreNotDecrease(newHomeTeamScore, newAwayTeamScore);
+    }
+
+    private void validateTimeline(OffsetDateTime earlier, OffsetDateTime later) {
+        if (later.isBefore(earlier)) {
+            throw new IllegalStateException("Timeline violation. Expected createdAt ≤ startedAt ≤ finishedAt.");
+        }
     }
 
     private void validateGameWasStarted() {
