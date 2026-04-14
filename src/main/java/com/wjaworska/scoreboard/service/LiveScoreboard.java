@@ -42,6 +42,13 @@ public class LiveScoreboard {
         return game;
     }
 
+    public Game updateScore(String homeTeam, String awayTeam, int homeTeamScore, int awayTeamScore) {
+        validateTeamsProvided(homeTeam, awayTeam);
+        var game = retrieveGame(homeTeam, awayTeam);
+        game.updateScore(homeTeamScore, awayTeamScore);
+        return game;
+    }
+
     private Game retrieveGame(String homeTeam, String awayTeam) {
         return gameRepository.findGame(homeTeam, awayTeam)
                 .orElseThrow(() -> new IllegalArgumentException("Game does not exist"));
@@ -63,5 +70,4 @@ public class LiveScoreboard {
             throw new IllegalArgumentException("Datetime cannot be empty");
         }
     }
-
 }
