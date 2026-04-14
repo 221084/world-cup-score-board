@@ -118,4 +118,36 @@ class LiveScoreboardTest {
                 ).withMessageContaining("Team name cannot be empty");
     }
 
+    @Test
+    void shouldFinishCorrectGame() {
+        var finishTime = OffsetDateTime.parse("2026-01-10T12:30:00Z");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
+        when(gameRepository.findGame("Mexico", "Canada")).thenReturn(Optional.of(game));
+
+        var finishedGame = liveScoreboard.finishGame("Mexico", "Canada", finishTime);
+
+        assertThat(finishedGame).isEqualTo(game);
+        assertThat(finishedGame.getFinishedAt()).isEqualTo(finishTime);
+    }
+
+    @Test
+    void shouldThrowErrorWhenFinishedGameNotFound() {
+        var finishTime = OffsetDateTime.parse("2026-01-10T12:30:00Z");
+        when(gameRepository.findGame("Mexico", "Canada")).thenReturn(Optional.empty());
+
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() ->
+                        liveScoreboard.finishGame("Mexico", "Canada", finishTime)
+                ).withMessageContaining("Game does not exist");
+    }
+
+    @Test
+    void shouldThrowErrorWhenFinishTimeNotProvided() {
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() ->
+                        liveScoreboard.finishGame("Mexico", "Canada", null)
+                ).withMessageContaining("Datetime cannot be empty");
+    }
+
 }
