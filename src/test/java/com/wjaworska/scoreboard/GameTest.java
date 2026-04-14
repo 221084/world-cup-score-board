@@ -11,26 +11,36 @@ class GameTest {
 
     @Test
     void shouldCreateNewGame() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
+        var createTime = OffsetDateTime.parse("2026-01-10T10:00:00Z");
+        var game = new Game("Mexico", "Canada", createTime);
 
-        assertThat(game.getCreatedAt()).isNotNull();
+        assertThat(game.getCreatedAt()).isEqualTo(createTime);
     }
 
     @Test
     void shouldStartGameWithInitialZeroScore() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
 
-        game.start();
+        game.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
 
         assertThat(game.getHomeTeamScore()).isZero();
         assertThat(game.getAwayTeamScore()).isZero();
-        assertThat(game.getStartedAt()).isNotNull();
+    }
+
+    @Test
+    void shouldThrowErrorWhenStartedBeforeCreated() {
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() ->
+                        game.start(OffsetDateTime.parse("2026-01-10T09:10:00Z"))
+                ).withMessageContaining("Timeline violation. Expected createdAt ≤ startedAt ≤ finishedAt.");
     }
 
     @Test
     void shouldUpdateGameWithCorrectScore() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
-        game.start();
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-10T10:10:00Z"));
 
         game.updateScore(0, 1);
 
@@ -40,7 +50,7 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenUpdateScoreForUnstartedGame() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
 
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() ->
@@ -50,8 +60,8 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenUpdateScoreWithLowerValue() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
-        game.start();
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
         game.updateScore(0, 1);
 
         assertThatExceptionOfType(IllegalStateException.class)
@@ -62,8 +72,8 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenScoreIsNegative() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
-        game.start();
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
 
         assertThatExceptionOfType(IllegalArgumentException.class)
                 .isThrownBy(() ->
@@ -73,29 +83,41 @@ class GameTest {
 
     @Test
     void shouldFinishGame() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
-        game.start();
+        var finishTime = OffsetDateTime.parse("2026-01-10T12:30:00Z");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
 
-        game.finish();
+        game.finish(finishTime);
 
-        assertThat(game.getFinishedAt()).isNotNull();
+        assertThat(game.getFinishedAt()).isEqualTo(finishTime);
+    }
+
+    @Test
+    void shouldThrowErrorWhenFinishGameBeforeStarted() {
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
+
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() ->
+                        game.finish(OffsetDateTime.parse("2026-01-10T10:30:00Z"))
+                ).withMessageContaining("Timeline violation. Expected createdAt ≤ startedAt ≤ finishedAt.");
     }
 
     @Test
     void shouldThrowErrorWhenFinishingNotStartedGame() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
 
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() ->
-                        game.finish()
+                        game.finish(OffsetDateTime.parse("2026-01-10T12:30:00Z"))
                 ).withMessageContaining("Game is not in progress");
 
     }
 
     @Test
     void shouldCalculateTotalScore() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
-        game.start();
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        game.start(OffsetDateTime.parse("2026-01-11T10:00:00Z"));
         game.updateScore(1, 3);
 
         var totalScore = game.getTotalScore();
@@ -105,7 +127,7 @@ class GameTest {
 
     @Test
     void shouldThrowErrorWhenCalculatingScoreForNotStartedGame() {
-        var game = new Game("Mexico", "Canada", OffsetDateTime.now());
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
 
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() ->

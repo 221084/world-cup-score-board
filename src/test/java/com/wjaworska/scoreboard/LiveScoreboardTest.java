@@ -33,11 +33,11 @@ class LiveScoreboardTest {
 
     @Test
     void shouldGenerateSummaryOnlyForGamesInProgress() {
-        var gameMexCan = new Game("Mexico", "Canada", OffsetDateTime.now());
-        var gameSpaBra = new Game("Spain", "Brazil", OffsetDateTime.now());
-        var gameGerFra = new Game("Germany", "France", OffsetDateTime.now());
-        gameMexCan.start();
-        gameGerFra.start();
+        var gameMexCan = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        var gameSpaBra = new Game("Spain", "Brazil", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        var gameGerFra = new Game("Germany", "France", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        gameMexCan.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
+        gameGerFra.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
         when(gameRepository.getAllGames()).thenReturn(List.of(gameMexCan, gameSpaBra, gameGerFra));
 
         var summary = liveScoreboard.getGamesSummary();
@@ -52,15 +52,15 @@ class LiveScoreboardTest {
         var gameGerFra = new Game("Germany", "France", OffsetDateTime.parse("2026-01-10T10:03:00Z"));
         var gameUruIta = new Game("Uruguay", "Italy", OffsetDateTime.parse("2026-01-10T10:04:00Z"));
         var gameArgAus = new Game("Argentina", "Australia", OffsetDateTime.parse("2026-01-10T10:05:00Z"));
-        gameMexCan.start();
+        gameMexCan.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
         gameMexCan.updateScore(0, 5);
-        gameSpaBra.start();
+        gameSpaBra.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
         gameSpaBra.updateScore(10, 2);
-        gameGerFra.start();
+        gameGerFra.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
         gameGerFra.updateScore(2, 2);
-        gameUruIta.start();
+        gameUruIta.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
         gameUruIta.updateScore(6, 6);
-        gameArgAus.start();
+        gameArgAus.start(OffsetDateTime.parse("2026-01-10T11:00:00Z"));
         gameArgAus.updateScore(3, 1);
         when(gameRepository.getAllGames()).thenReturn(List.of(gameMexCan, gameSpaBra, gameGerFra, gameUruIta, gameArgAus));
 
