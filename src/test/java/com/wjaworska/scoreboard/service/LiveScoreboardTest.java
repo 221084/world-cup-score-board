@@ -1,5 +1,7 @@
-package com.wjaworska.scoreboard;
+package com.wjaworska.scoreboard.service;
 
+import com.wjaworska.scoreboard.domain.Game;
+import com.wjaworska.scoreboard.infrastructure.GameRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

@@ -1,4 +1,6 @@
-package com.wjaworska.scoreboard;
+package com.wjaworska.scoreboard.infrastructure;
+
+import com.wjaworska.scoreboard.domain.Game;
 
 import java.util.List;
 import java.util.Optional;

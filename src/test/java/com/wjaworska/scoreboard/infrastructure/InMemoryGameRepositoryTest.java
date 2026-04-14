@@ -1,5 +1,6 @@
-package com.wjaworska.scoreboard;
+package com.wjaworska.scoreboard.infrastructure;
 
+import com.wjaworska.scoreboard.domain.Game;
 import org.junit.jupiter.api.Test;
 
 import java.time.OffsetDateTime;

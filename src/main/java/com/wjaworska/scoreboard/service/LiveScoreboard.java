@@ -1,4 +1,7 @@
-package com.wjaworska.scoreboard;
+package com.wjaworska.scoreboard.service;
+
+import com.wjaworska.scoreboard.domain.Game;
+import com.wjaworska.scoreboard.infrastructure.GameRepository;
 
 import java.util.Comparator;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.wjaworska.scoreboard;
+package com.wjaworska.scoreboard.domain;
 
 import java.time.OffsetDateTime;
 
