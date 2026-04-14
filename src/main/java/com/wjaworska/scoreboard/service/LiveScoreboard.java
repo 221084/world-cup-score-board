@@ -27,23 +27,29 @@ public class LiveScoreboard {
     }
 
     public Game startGame(String homeTeam, String awayTeam, OffsetDateTime startTime) {
-        validateTeamProvided(homeTeam);
-        validateTeamProvided(awayTeam);
+        validateTeamsProvided(homeTeam, awayTeam);
         validateDateTimeProvided(startTime);
-        var game = gameRepository.findGame(homeTeam, awayTeam)
-                .orElseThrow(() -> new IllegalArgumentException("Game does not exist"));
+        var game = retrieveGame(homeTeam, awayTeam);
         game.start(startTime);
         return game;
     }
 
     public Game finishGame(String homeTeam, String awayTeam, OffsetDateTime finishTime) {
-        validateTeamProvided(homeTeam);
-        validateTeamProvided(awayTeam);
+        validateTeamsProvided(homeTeam, awayTeam);
         validateDateTimeProvided(finishTime);
-        var game = gameRepository.findGame(homeTeam, awayTeam)
-                .orElseThrow(() -> new IllegalArgumentException("Game does not exist"));
+        var game = retrieveGame(homeTeam, awayTeam);
         game.finish(finishTime);
         return game;
+    }
+
+    private Game retrieveGame(String homeTeam, String awayTeam) {
+        return gameRepository.findGame(homeTeam, awayTeam)
+                .orElseThrow(() -> new IllegalArgumentException("Game does not exist"));
+    }
+
+    private void validateTeamsProvided(String homeTeam, String awayTeam) {
+        validateTeamProvided(homeTeam);
+        validateTeamProvided(awayTeam);
     }
 
     private void validateTeamProvided(String teamName) {
