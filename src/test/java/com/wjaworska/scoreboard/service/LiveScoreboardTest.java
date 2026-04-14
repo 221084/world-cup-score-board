@@ -4,6 +4,9 @@ import com.wjaworska.scoreboard.domain.Game;
 import com.wjaworska.scoreboard.infrastructure.GameRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -11,8 +14,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatExceptionOfType;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -69,6 +74,48 @@ class LiveScoreboardTest {
         var summary = liveScoreboard.getGamesSummary();
 
         assertThat(summary).containsExactly(gameUruIta, gameSpaBra, gameMexCan, gameArgAus, gameGerFra);
+    }
+
+    @Test
+    void shouldStartCorrectGame() {
+        var startTime = OffsetDateTime.parse("2026-01-10T11:00:00Z");
+        var game = new Game("Mexico", "Canada", OffsetDateTime.parse("2026-01-10T10:00:00Z"));
+        when(gameRepository.findGame("Mexico", "Canada")).thenReturn(Optional.of(game));
+
+        var startedGame = liveScoreboard.startGame("Mexico", "Canada", startTime);
+
+        assertThat(startedGame).isEqualTo(game);
+        assertThat(startedGame.getStartedAt()).isEqualTo(startTime);
+    }
+
+    @Test
+    void shouldThrowErrorWhenStartedGameNotFound() {
+        var startTime = OffsetDateTime.parse("2026-01-10T11:00:00Z");
+        when(gameRepository.findGame("Mexico", "Canada")).thenReturn(Optional.empty());
+
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() ->
+                        liveScoreboard.startGame("Mexico", "Canada", startTime)
+                ).withMessageContaining("Game does not exist");
+    }
+
+    @Test
+    void shouldThrowErrorWhenStartTimeNotProvided() {
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() ->
+                        liveScoreboard.startGame("Mexico", "Canada", null)
+                ).withMessageContaining("Datetime cannot be empty");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void shouldThrowErrorWhenTeamNameNotProvided(String teamName) {
+        var startTime = OffsetDateTime.parse("2026-01-10T11:00:00Z");
+
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() ->
+                        liveScoreboard.startGame(teamName, "Canada", startTime)
+                ).withMessageContaining("Team name cannot be empty");
     }
 
 }
